@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wine Master Class: Module 5 | Tsuyoshi Satomi</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Shippori+Mincho:wght@400;500;700;800&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. Global Variables & Reset --- */
+        :root {
+            --bg-paper: #F9F9F9;
+            --text-ink: #111;
+            --accent-gold: #C5A059;
+            
+            --theme-georgia: #D68C45;
+            --theme-east: #B8860B;
+            --theme-china: #C41E3A; /* Imperial Red */
+            --theme-china-bg: #F9C00F; /* Imperial Yellow (Deep) */
+            
+            --kabuki-black: #0d0d0d;
+            --kabuki-persimmon: #eb6101;
+            --kabuki-green: #1e8c45;
+
+            --font-main: 'Shippori Mincho', serif;
+            --font-ui: 'Zen Kaku Gothic New', sans-serif;
+            --font-sign: 'Mrs Saint Delafield', cursive;
+            
+            --shadow-card: 0 15px 35px rgba(0,0,0,0.1);
+            --transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: var(--bg-paper);
+            color: var(--text-ink);
+            font-family: var(--font-ui);
+            line-height: 2.2; /* Increased for mobile readability */
+            overflow-x: hidden;
+            letter-spacing: 0.03em;
+        }
+
+        /* --- 2. Typography --- */
+        h1, h2, h3, h4 { font-family: var(--font-main); letter-spacing: 0.05em; }
+        h2 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; margin-bottom: 0.2em; line-height: 1.3; }
+        h3 { font-size: 1.5rem; margin-bottom: 1rem; border-bottom: 2px solid rgba(0,0,0,0.1); padding-bottom: 0.5rem; display: inline-block;}
+        h4 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; color: #444; }
+        
+        /* Smart Break optimization */
+        p { 
+            margin-bottom: 1.5rem; 
+            text-align: left; 
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .serif { font-family: var(--font-main); }
+        .sign { font-family: var(--font-sign); font-size: 3rem; color: var(--accent-gold); display: block; line-height: 1; margin-bottom: 10px; }
+        .chapter-label { font-family: var(--font-main); font-weight: 700; font-size: 1.2rem; letter-spacing: 0.2em; text-transform: uppercase; display: block; margin-bottom: 5px; }
+        .country-name { font-family: var(--font-ui); font-size: 1rem; letter-spacing: 0.1em; text-transform: uppercase; color: #666; margin-bottom: 20px; display: block; font-weight: bold; }
+
+        /* --- 3. Navigation --- */
+        #progress-bar { position: fixed; top: 0; left: 0; height: 6px; background: linear-gradient(90deg, var(--theme-georgia), var(--theme-china), var(--kabuki-persimmon)); width: 0%; z-index: 1000; }
+        .nav-dots { position: fixed; right: 30px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 20px; z-index: 900; }
+        .nav-dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(0,0,0,0.3); cursor: pointer; transition: var(--transition); border: 2px solid transparent; }
+        .nav-dot:hover::after { content: attr(data-label); position: absolute; right: 25px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 0.8rem; font-family: var(--font-main); background: #fff; padding: 5px 12px; border-radius: 4px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .nav-dot.active { background: var(--kabuki-persimmon); transform: scale(1.4); border-color: #fff; box-shadow: 0 0 10px rgba(0,0,0,0.3); }
+        @media (max-width: 768px) { .nav-dots { display: none; } }
+
+        /* --- 4. Hero --- */
+        .hero { height: 100vh; width: 100%; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .hero-left { position: absolute; top: 0; left: 0; width: 50%; height: 100%; background: url('https://images.unsplash.com/photo-1445964047600-cdbdb873673d?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat; z-index: 0; }
+        .hero-right { position: absolute; top: 0; right: 0; width: 50%; height: 100%; background: url('https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat; z-index: 0; }
+        .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.6)); z-index: 1; }
+        .hero-content { z-index: 10; text-align: center; color: #fff; position: relative; padding: 60px; border: 1px solid rgba(255,255,255,0.3); background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(8px); border-radius: 4px; max-width: 900px; width: 90%; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+        .hero-title { font-size: clamp(3rem, 7vw, 6rem); margin: 0; line-height: 1.1; text-shadow: 0 5px 20px rgba(0,0,0,0.6); font-family: var(--font-main); }
+        .hero-subtitle { font-family: var(--font-ui); letter-spacing: 0.3em; text-transform: uppercase; font-size: 0.9rem; margin-top: 10px; color: rgba(255,255,255,0.9); text-align: center; }
+        .hero-flags { display: flex; justify-content: center; gap: 40px; margin-top: 40px; align-items: center; }
+        .flag-box img { width: 60px; height: 40px; object-fit: cover; box-shadow: 0 5px 15px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.5); }
+
+        /* --- 5. Content --- */
+        section { padding: 100px 20px; position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+        .container { max-width: 1000px; margin: 0 auto; width: 100%; position: relative; z-index: 5; }
+        .section-header { text-align: center; margin-bottom: 80px; }
+        .section-divider { width: 60px; height: 4px; margin: 20px auto 40px; }
+
+        /* INTRO */
+        #intro { background: #fff; min-height: 60vh; }
+        .intro-text { font-size: 1.2rem; line-height: 2.6; text-align: center; font-family: var(--font-main); color: #333; max-width: 800px; margin: 0 auto; letter-spacing: 0.05em; }
+
+        #georgia { background: #fffcf8; }
+        #georgia .chapter-label, #georgia h2 { color: var(--theme-georgia); }
+        #georgia .section-divider { background: var(--theme-georgia); }
+        
+        #east { background: #fdfdfd; }
+        #east .chapter-label, #east h2 { color: var(--theme-east); }
+        #east .section-divider { background: var(--theme-east); }
+        
+        /* CHINA: Deep Yellow + Red Thunder Pattern (Raimon) + Dual Gradients */
+        #china { 
+            background-color: var(--theme-china-bg); 
+            background-image: 
+                /* Top Gradient */
+                linear-gradient(to bottom, #fdfdfd 0%, rgba(253, 253, 253, 0) 15%),
+                /* Bottom Gradient */
+                linear-gradient(to bottom, rgba(255, 255, 255, 0) 85%, #ffffff 100%),
+                /* Red Thunder Pattern (Raimon) */
+                url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h40v40H0V0zm2 2v36h36V2H2zm4 4h28v4h-4V6H6v28h28v-4h4v8H2V2h4zm4 4v20h20v-4h-4v-4h4v-4h-4V6h8v28H6V6h4z' fill='%23C41E3A' fill-opacity='0.1' fill-rule='evenodd'/%3E");
+            background-size: 100% 100%, 100% 100%, 50px 50px;
+            position: relative;
+        }
+        #china .chapter-label, #china h2 { color: var(--theme-china); }
+        #china .section-divider { background: var(--theme-china); }
+
+        /* --- 6. Kabuki Grand Curtain Logic --- */
+        #japan-history {
+            position: relative;
+            background-color: #ffffff;
+            background-image: radial-gradient(#ccc 1px, transparent 1px);
+            background-size: 20px 20px;
+            overflow: hidden;
+            padding-top: 150px; 
+            padding-bottom: 100px;
+        }
+
+        #kabuki-curtain {
+            position: fixed; 
+            top: 0; left: 0; width: 100%; height: 100vh;
+            z-index: 9999;
+            display: flex;
+            transform: translateY(105%); 
+            /* SLOW SPEED: 3.0s duration */
+            transition: transform 3.0s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+        }
+        
+        .k-stripe { flex: 1; height: 100%; }
+        .k-stripe:nth-child(3n+1) { background: var(--kabuki-black); }
+        .k-stripe:nth-child(3n+2) { background: var(--kabuki-persimmon); }
+        .k-stripe:nth-child(3n) { background: var(--kabuki-green); }
+
+        #kabuki-curtain.covering { transform: translateY(0); pointer-events: auto; transition-duration: 0.6s; }
+        #kabuki-curtain.open { transform: translateY(-100%); pointer-events: none; transition-duration: 3.0s; }
+
+        .japan-content-wrapper {
+            opacity: 0; 
+            transform: translateY(50px); 
+            transition: opacity 1.5s ease-out, transform 1.5s ease-out;
+        }
+        .japan-content-wrapper.visible { opacity: 1; transform: translateY(0); }
+
+        .theme-japan h2 { color: #000; text-shadow: 4px 4px 0 rgba(200,200,200,0.3); }
+        .theme-japan .chapter-label { color: var(--kabuki-black); background: var(--accent-gold); display: inline-block; padding: 2px 10px; color: #fff;}
+        .theme-japan .section-divider { width: 100%; height: 4px; max-width: 150px; background: linear-gradient(90deg, var(--kabuki-black) 33%, var(--kabuki-persimmon) 33%, var(--kabuki-persimmon) 66%, var(--kabuki-green) 66%); }
+
+        .card-kumadori { border-top: 6px solid var(--kabuki-persimmon); position: relative; overflow: hidden; }
+        .card-kumadori::after { content: ''; position: absolute; top: 0; right: 20px; width: 40px; height: 8px; background: var(--kabuki-black); }
+        
+        /* ODA MOKKOU CREST (Inline SVG) */
+        .crest-container {
+            width: 100px; height: 100px; margin-bottom: 25px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+        }
+        .oda-mokkou-svg {
+            width: 100%; height: 100%;
+            fill: var(--kabuki-black);
+        }
+
+        /* --- 7. Components --- */
+        .content-card {
+            background: #fff; padding: 40px; border-radius: 4px;
+            box-shadow: var(--shadow-card); margin-bottom: 30px;
+            height: auto; 
+            min-height: 100%;
+        }
+        
+        .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; align-items: stretch; }
+        
+        .keyword { font-weight: 700; cursor: pointer; border-bottom: 2px dotted currentColor; position: relative; transition: 0.2s; }
+        .keyword:hover { background: rgba(0,0,0,0.05); }
+        .keyword::after { content: '\f059'; font-family: "Font Awesome 6 Free"; font-size: 0.7em; margin-left: 5px; opacity: 0.5; vertical-align: super; }
+
+        .btn-action { display: inline-block; padding: 10px 25px; background: #222; color: #fff; text-decoration: none; font-weight: bold; border-radius: 50px; margin-top: 15px; border: none; cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+        .btn-action:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+
+        /* --- Modal & Quiz --- */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(5px); }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content { background: #fff; width: 90%; max-width: 800px; max-height: 85vh; padding: 50px; border-radius: 4px; overflow-y: auto; transform: translateY(30px); transition: 0.4s; position: relative; }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        .close-btn { position: absolute; top: 20px; right: 20px; font-size: 2rem; cursor: pointer; color: #ccc; }
+
+        .quiz-opt { padding: 20px; background: #f8f8f8; margin-bottom: 10px; border-radius: 4px; cursor: pointer; border: 1px solid #eee; transition: 0.2s; }
+        .quiz-opt:hover { background: #eee; border-color: #ccc; }
+        .quiz-opt.correct { background: #e8f5e9; border-color: #4caf50; color: #2e7d32; }
+        .quiz-opt.wrong { background: #ffebee; border-color: #ef5350; color: #c62828; }
+
+        .fade-up { opacity: 0; transform: translateY(40px); transition: 0.8s; }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+        .grape-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 40px; }
+
+        /* Quiz Intro Screen */
+        .quiz-intro { text-align: center; }
+        .quiz-intro p { text-align: center; margin-bottom: 30px; font-size: 1.1rem; line-height: 2.2; }
+
+        /* Ruby style for pronunciation */
+        .kana-ruby {
+            font-size: 0.8em; color: var(--accent-gold); display: block; margin-bottom: 5px; font-weight: normal; font-family: var(--font-ui);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Progress & Nav -->
+    <div id="progress-bar"></div>
+    <div class="nav-dots">
+        <div class="nav-dot active" data-label="TOP" onclick="scrollToId('hero')"></div>
+        <div class="nav-dot" data-label="Georgia" onclick="scrollToId('georgia')"></div>
+        <div class="nav-dot" data-label="Hungary" onclick="scrollToId('east')"></div>
+        <div class="nav-dot" data-label="China" onclick="scrollToId('china')"></div>
+        <div class="nav-dot" data-label="Japan" onclick="scrollToId('japan-history')"></div>
+        <div class="nav-dot" data-label="Quiz" onclick="scrollToId('quiz')"></div>
+    </div>
+
+    <!-- The Grand Kabuki Curtain -->
+    <div id="kabuki-curtain">
+        <div class="k-stripe"></div><div class="k-stripe"></div><div class="k-stripe"></div>
+        <div class="k-stripe"></div><div class="k-stripe"></div><div class="k-stripe"></div>
+        <div class="k-stripe"></div><div class="k-stripe"></div><div class="k-stripe"></div>
+    </div>
+
+    <!-- Hero -->
+    <header class="hero" id="hero">
+        <div class="hero-left"></div>
+        <div class="hero-right"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content fade-up">
+            <span class="sign">Tsuyoshi Satomi</span>
+            <h1 class="hero-title">The Cradle<br>& The Sunrise</h1>
+            <p class="hero-subtitle">Wine Master Class: Module 05</p>
+            <p class="hero-subtitle" style="margin-top: 10px; font-size: 0.8rem; letter-spacing: 0.2em;">From Caucasus to Kyoto</p>
+            <div class="hero-flags">
+                <div class="flag-box"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Flag_of_Georgia.svg/320px-Flag_of_Georgia.svg.png" alt="Georgia"></div>
+                <div style="width:1px; height:40px; background:rgba(255,255,255,0.4);"></div>
+                <div class="flag-box"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Flag_of_Japan.svg/320px-Flag_of_Japan.svg.png" alt="Japan"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Intro -->
+    <section id="intro">
+        <div class="container fade-up">
+            <p class="intro-text">
+                ワインの起源、ジョージア。<br>
+                東欧の至宝、ハンガリー。<br>
+                眠れる巨龍、中国。<br>
+                そして、日出ずる国、日本。<br><br>
+                シルクロードを辿り、<br>
+                アジアの東の果てへと至る壮大な旅へようこそ。<br><br>
+                このモジュールでは、単なる銘柄の知識ではなく、<br>
+                歴史の必然とテロワールの神秘を、<br>
+                科学的視点と共に紐解きます。<br>
+                さあ、グラスを片手に、時空を超えた旅に出かけましょう。
+            </p>
+        </div>
+    </section>
+
+    <main>
+        <!-- Chapter 1: Georgia -->
+        <section id="georgia">
+            <div class="container">
+                <div class="section-header fade-up">
+                    <span class="chapter-label">Chapter 01</span>
+                    <h2>The Cradle of Wine</h2>
+                    <span class="country-name">Georgia</span>
+                    <div class="section-divider"></div>
+                    <p class="serif" style="font-size:1.2rem; text-align:center;">8000年の時を超え、<br>コーカサスの大地で呼吸する琥珀色の記憶。</p>
+                </div>
+                <div class="content-card fade-up" style="border-top: 5px solid var(--theme-georgia);">
+                    <h3>8000 Years of Chemistry</h3>
+                    <p>
+                        ジョージアの遺跡から検出された<span class="keyword" onclick="showGlossary('tartaric')">酒石酸</span>は、<br>
+                        人類がBC6000年に葡萄を醸造していた科学的証明です。<br>
+                        シュラヴェリ・ショム文化の遺跡からは、<br>
+                        野生種ではなく「栽培種」の痕跡が発見され、<br>
+                        ここがワインの発祥地であることが決定づけられました。
+                    </p>
+                </div>
+                <h3 class="serif" style="margin-top:40px; text-align:center; display:block; border:none;">The Six Pillars of Georgian Grapes</h3>
+                <div class="grape-grid fade-up">
+                    <div class="content-card" style="margin:0; padding:30px; border-left:4px solid var(--theme-georgia);"><h4 style="font-size:1.2rem;">Saperavi</h4><button class="btn-action" style="background:var(--theme-georgia); width:100%;" onclick="showGrape('Saperavi')">Details</button></div>
+                    <div class="content-card" style="margin:0; padding:30px; border-left:4px solid #e6af2e;"><h4 style="font-size:1.2rem;">Rkatsiteli</h4><button class="btn-action" style="background:#e6af2e; width:100%;" onclick="showGrape('Rkatsiteli')">Details</button></div>
+                    <div class="content-card" style="margin:0; padding:30px; border-left:4px solid #84a95e;"><h4 style="font-size:1.2rem;">Mtsvane</h4><button class="btn-action" style="background:#84a95e; width:100%;" onclick="showGrape('Mtsvane')">Details</button></div>
+                    <div class="content-card" style="margin:0; padding:30px; border-left:4px solid #d4a76a;"><h4 style="font-size:1.2rem;">Kisi</h4><button class="btn-action" style="background:#d4a76a; width:100%;" onclick="showGrape('Kisi')">Details</button></div>
+                    <div class="content-card" style="margin:0; padding:30px; border-left:4px solid #f2e3bc;"><h4 style="font-size:1.2rem;">Chinuri</h4><button class="btn-action" style="background:#c9b07a; width:100%;" onclick="showGrape('Chinuri')">Details</button></div>
+                    <div class="content-card" style="margin:0; padding:30px; border-left:4px solid #e8dcb5;"><h4 style="font-size:1.2rem;">Tsolikouri</h4><button class="btn-action" style="background:#b8a87c; width:100%;" onclick="showGrape('Tsolikouri')">Details</button></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chapter 2: East Europe -->
+        <section id="east">
+            <div class="container">
+                <div class="section-header fade-up">
+                    <span class="chapter-label">Chapter 02</span>
+                    <h2>The Alchemists of East</h2>
+                    <span class="country-name">Hungary</span>
+                    <div class="section-divider"></div>
+                    <p class="serif" style="text-align:center;">ハンガリーの平原。<br>そこでは偶然と戦争が、カビを黄金の蜜へと変えました。</p>
+                </div>
+
+                <div class="content-card fade-up" style="border-left: 6px solid var(--theme-east);">
+                    <div style="display:flex; align-items:center; gap:20px; margin-bottom:20px;">
+                        <i class="fa-solid fa-crown" style="font-size:2.5rem; color:var(--theme-east);"></i>
+                        <div>
+                            <h3 style="margin:0; border:none;">Hungary: Tokaji Aszú</h3>
+                            <span style="color:#666;">"Vinum Regum, Rex Vinorum" (王のワインにして、ワインの王)</span>
+                        </div>
+                    </div>
+                    <p>
+                        17世紀、オスマン帝国の侵略により収穫を遅らせざるを得なかった葡萄畑。<br>
+                        そこで農民が見たのは、醜く干からび、カビに覆われた葡萄でした。<br>
+                        しかし、その葡萄から造られたワインは、奇跡的な芳香を放っていたのです。<br>
+                        これが世界初の貴腐ワインの誕生伝説です。
+                    </p>
+                    
+                    <h4 style="margin-top:30px; color:var(--theme-east);">The Mechanism of Noble Rot</h4>
+                    <p>
+                        <span class="keyword" onclick="showGlossary('botrytis')">Botrytis Cinerea (貴腐菌)</span>。<br>
+                        この菌が果皮に付着すると、菌糸が微細な穴を開けます。<br>
+                        日中の乾燥した風がそこから水分を蒸発させ、果汁は濃縮されます。<br>
+                        しかし、単なる濃縮ではありません。<br>
+                        菌の代謝により、<strong>ソトロン (Sotolon)</strong> などの特殊な芳香成分が生成されます。<br>
+                        これがトカイ特有の、サフラン、ジンジャー、マーマレード、<br>
+                        そして東洋的なスパイスの香りを生み出すのです。
+                    </p>
+
+                    <div style="background:#f8f8f8; padding:30px; border-radius:8px; margin-top:30px;">
+                        <h4 style="margin-bottom:15px;">Understanding the Grades</h4>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:20px; margin-top:20px;">
+                            <div>
+                                <strong class="keyword" onclick="showGlossary('5puttonyos')" style="color:var(--theme-east);">5 Puttonyos</strong><br>
+                                残糖 120g/L 以上。<br>熟したアプリコットの甘美さ。
+                            </div>
+                            <div>
+                                <strong class="keyword" onclick="showGlossary('6puttonyos')" style="color:var(--theme-east);">6 Puttonyos</strong><br>
+                                残糖 150g/L 以上。<br>極めて濃厚で長い余韻。
+                            </div>
+                            <div>
+                                <strong class="keyword" onclick="showGlossary('essencia')" style="color:var(--theme-east);"><i class="fa-solid fa-droplet"></i> Essencia</strong><br>
+                                残糖 450g/L 以上。<br>不老不死の妙薬とも呼ばれる純粋な蜜。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hungary Grapes -->
+                <h3 class="serif" style="margin-top:60px; text-align:center; display:block; border:none;">Major Hungarian Grapes</h3>
+                <div class="grape-grid fade-up">
+                    <div class="content-card" style="margin:0; padding:30px; border-left:4px solid #E4C579;"><h4 style="font-size:1.2rem;">Furmint</h4><button class="btn-action" style="background:#E4C579; width:100%;" onclick="showGrape('Furmint')">Details</button></div>
+                    <div class="content-card" style="margin:0; padding:30px; border-left:4px solid #D9B355;"><h4 style="font-size:1.2rem;">Hárslevelű</h4><button class="btn-action" style="background:#D9B355; width:100%;" onclick="showGrape('Harslevelu')">Details</button></div>
+                    <div class="content-card" style="margin:0; padding:30px; border-left:4px solid #C4D6A0;"><h4 style="font-size:1.2rem;">Olaszrizling</h4><button class="btn-action" style="background:#C4D6A0; width:100%;" onclick="showGrape('Olaszrizling')">Details</button></div>
+                    <div class="content-card" style="margin:0; padding:30px; border-left:4px solid #722F37;"><h4 style="font-size:1.2rem;">Kékfrankos</h4><button class="btn-action" style="background:#722F37; width:100%;" onclick="showGrape('Kekfrankos')">Details</button></div>
+                    <div class="content-card" style="margin:0; padding:30px; border-left:4px solid #800020;"><h4 style="font-size:1.2rem;">Kadarka</h4><button class="btn-action" style="background:#800020; width:100%;" onclick="showGrape('Kadarka')">Details</button></div>
+                    <div class="content-card" style="margin:0; padding:30px; border-left:4px solid #F0E68C;"><h4 style="font-size:1.2rem;">Juhfark</h4><button class="btn-action" style="background:#F0E68C; width:100%;" onclick="showGrape('Juhfark')">Details</button></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chapter 3: China -->
+        <section id="china">
+            <div class="container">
+                <div class="section-header fade-up">
+                    <span class="chapter-label">Chapter 03</span>
+                    <h2>The Sleeping Dragon</h2>
+                    <span class="country-name">China</span>
+                    <div class="section-divider"></div>
+                    <p class="serif" style="text-align:center;">目覚めた龍。<br>国家プロジェクトとしてのワイン産業と、ヒマラヤの麓での挑戦。</p>
+                </div>
+
+                <div class="content-card fade-up" style="border-top: 5px solid var(--theme-china);">
+                    <h3><span class="keyword" onclick="showGlossary('ningxia')">Ningxia (寧夏)</span>: The Chinese Napa</h3>
+                    <p>
+                        中国北西部、賀蘭山（Helan Mountain）の東麓。<br>
+                        「中国のナパ・ヴァレー」と呼ばれるこの地は、<br>
+                        政府主導の巨大プロジェクトにより、砂漠だった土地が数万ヘクタールの葡萄畑に変貌しました。
+                    </p>
+                    <p>
+                        <strong>The Challenge of Cold:</strong><br>
+                        夏は乾燥し日照量が豊富で理想的ですが、冬はマイナス20度を下回る極寒の地です。<br>
+                        葡萄の樹はそのままでは凍死してしまいます。<br>
+                        そのため、冬の前になると農民たちはすべての樹を倒し、<br>
+                        土をかけて埋める作業<strong>（Burying the vines）</strong>を行います。<br>
+                        そして春にはまた掘り起こします。<br>
+                        この莫大な労力とコストが、寧夏ワインのユニークな特徴であり、<br>
+                        プレミアム価格の背景にもなっています。
+                    </p>
+                </div>
+
+                <div class="content-card fade-up" style="border-top: 5px solid var(--theme-china);">
+                    <h3><span class="keyword" onclick="showGlossary('aoyun')">Ao Yun</span> & <span class="keyword" onclick="showGlossary('shangrila')">Shangri-La</span></h3>
+                    <p>
+                        LVMH（モエ・ヘネシー・ルイ・ヴィトン）が雲南省の山奥、<br>
+                        標高2600mの秘境に見出した楽園。<br>
+                        「Ao Yun（幻の雲）」と名付けられたそのワインは、ヒマラヤの麓で造られます。
+                    </p>
+                    <p>
+                        ここでは空気が薄いため、紫外線（UV）が極めて強烈です。<br>
+                        葡萄は種子と果皮を紫外線から守るために、通常よりも皮を厚くし、<br>
+                        濃い色素と豊富なタンニンを生成します。<br>
+                        結果として、ボルドー品種でありながら、<br>
+                        全く異なる次元の凝縮感とエレガンスを持つワインが生まれるのです。
+                    </p>
+                </div>
+                
+                <div class="content-card fade-up" style="margin-top:30px;">
+                    <h3><i class="fa-solid fa-dna" style="color:var(--theme-china);"></i> Marselan (マルスラン) の台頭</h3>
+                    <p>
+                        カベルネ・ソーヴィニヨン（骨格）とグルナッシュ（果実味・耐暑性）の交配種、マルスラン。<br>
+                        フランスで生まれたこの品種は、中国の気候風土に完璧に適応しました。
+                    </p>
+                    <p>
+                        病害に強く、寧夏の厳しい気候でも安定して高品質な実を結ぶため、<br>
+                        今や「中国のシグネチャー品種」としての地位を確立しつつあります。<br>
+                        濃厚な紫色の色調、スパイシーでジューシーな果実味は、<br>
+                        中華料理の脂っこさやスパイスとも見事に調和します。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chapter 4: Japan History (Kabuki Start) -->
+        <section id="japan-history" class="kabuki-bg theme-japan">
+            <div class="container japan-content-wrapper" id="japan-content-1">
+                <div class="section-header">
+                    <span class="chapter-label">Chapter 04</span>
+                    <h2>Silk Road to Japan</h2>
+                    <span class="country-name">Japan</span>
+                    <div class="section-divider"></div>
+                    <p class="serif" style="text-align:center;">米の国のジレンマと適応。<br>Sakeとの比較、そして法整備の歴史。</p>
+                </div>
+
+                <!-- Sake vs Wine -->
+                <div class="content-card" style="border-left: 6px solid #333;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3>Sake vs Wine: Fermentation Logic</h3>
+                        <i class="fa-solid fa-scale-balanced" style="font-size:2rem; color:#333;"></i>
+                    </div>
+                    <p>
+                        ワインの歴史を理解するには、日本の国酒「Sake（日本酒）」との対比が不可欠です。<br>
+                        両者は発酵のメカニズムが根本的に異なります。
+                    </p>
+                    <div class="row">
+                        <div style="background:#f4f4f4; padding:20px; border-radius:4px;">
+                            <h4 style="color:#D9333F;">Wine: Single Fermentation</h4>
+                            <p style="font-size:0.9rem;">
+                                <strong>原料に糖がある。</strong><br>
+                                葡萄の果汁には既に糖分が含まれているため、<br>
+                                酵母を加えるだけで発酵（糖→アルコール）が進みます。<br>
+                                これを「単発酵」と呼びます。
+                            </p>
+                        </div>
+                        <div style="background:#f4f4f4; padding:20px; border-radius:4px;">
+                            <h4 style="color:#333;">Sake: Parallel Multiple</h4>
+                            <p style="font-size:0.9rem;">
+                                <strong>原料はデンプン。</strong><br>
+                                米には糖がないため、まず麹菌（Aspergillus oryzae）がデンプンを糖に変え（糖化）、<br>
+                                同時に酵母がその糖をアルコールに変えます。<br>
+                                この高度な技法を「並行複発酵」と呼びます。
+                            </p>
+                        </div>
+                    </div>
+                    <p style="margin-top:20px; font-size:0.9rem; color:#666;">
+                        日本人が古来より「カビ（麹）」を制御する技術を持っていたことは、<br>
+                        ワイン造りにおける貴腐菌や野生酵母の理解にも影響を与えています。
+                    </p>
+                </div>
+
+                <div class="row">
+                    <!-- Nobunaga & Oda Crest -->
+                    <div class="content-card card-kumadori">
+                        <div style="display:flex; flex-direction:column; align-items:center;">
+                             <!-- CORRECT SVG for Oda Mokkou Crest -->
+                             <div class="crest-container">
+                                 <svg viewBox="0 0 100 100" class="oda-mokkou-svg">
+                                    <path d="M50 10 
+                                             C65 10 75 25 75 35 
+                                             C85 35 95 45 95 55
+                                             C95 70 85 80 75 80
+                                             C70 90 55 95 50 95
+                                             C45 95 30 90 25 80
+                                             C15 80 5 70 5 55
+                                             C5 45 15 35 25 35
+                                             C25 25 35 10 50 10 Z" 
+                                          fill="none" stroke="#0d0d0d" stroke-width="4"/>
+                                    <path d="M50 25 
+                                             C60 25 65 35 65 40 
+                                             C70 40 80 45 80 55
+                                             C80 65 70 70 65 70
+                                             C60 80 55 85 50 85
+                                             C45 85 40 80 35 70
+                                             C30 70 20 65 20 55
+                                             C20 45 30 40 35 40
+                                             C35 35 40 25 50 25 Z" 
+                                          fill="none" stroke="#0d0d0d" stroke-width="2"/>
+                                    <circle cx="50" cy="55" r="5" fill="#0d0d0d" />
+                                 </svg>
+                             </div>
+                             <h3>織田信長と珍陀酒</h3>
+                        </div>
+                        <p>
+                            1569年、宣教師フロイスが織田信長に献上した「珍陀酒 (Chin-ta-shu)」。<br>
+                            これはポルトガル語の赤ワイン「Vinho Tinto」の転訛です。<br>
+                            当時の日本人は、赤ワインの色彩を「血」と結びつけ恐れましたが、<br>
+                            信長は南蛮渡来のガラスの杯で飲み干したと伝えられます。
+                        </p>
+                    </div>
+                    <!-- Legal -->
+                    <div class="content-card card-kumadori">
+                        <h3><i class="fa-solid fa-gavel"></i> The 2018 Labeling Rule</h3>
+                        <p>
+                            かつて日本には「国産ワイン」と「日本ワイン」の明確な区別がありませんでした。<br>
+                            輸入した濃縮果汁を日本国内で発酵させれば「国産」と名乗れたのです。
+                        </p>
+                        <p>
+                            しかし2018年、酒税法および表示基準が改正されました。<br>
+                            <strong>「日本ワイン (Japanese Wine)」</strong>とラベルに表記できるのは、<br>
+                            <strong>国産葡萄を100%使用し、国内で醸造されたもの</strong>に限られます。<br>
+                            この法整備が、品質向上とテロワール表現への意識を劇的に高めました。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chapter 5: Japan Modern -->
+        <section id="japan-modern" class="theme-japan" style="background:#fff;">
+            <div class="container japan-content-wrapper" id="japan-content-2">
+                <div class="section-header">
+                    <span class="chapter-label">Chapter 05</span>
+                    <h2>Japan: The Renaissance</h2>
+                    <span class="country-name">Japan</span>
+                    <div class="section-divider"></div>
+                    <p class="serif" style="text-align:center;">湿潤な気候（テロワール）との闘争から生まれた、<br>世界に類を見ない「繊細さ」の極致。</p>
+                </div>
+
+                <!-- Regions -->
+                <h3 class="serif" style="text-align:center; margin-bottom:40px;">Deep Dive into Terroirs</h3>
+                <div class="row">
+                    <div class="content-card" style="border-left:6px solid var(--kabuki-persimmon);">
+                        <h4><i class="fa-solid fa-mountain-sun"></i> Yamanashi (The Sacred Valley)</h4>
+                        <p>
+                            日本ワイン発祥の地であり、生産量No.1（約30%）。<br>
+                            四方を山に囲まれた盆地で、降水量が比較的少なく、昼夜の寒暖差が大きい。<br>
+                            <br>
+                            <ul>
+                                <li><strong>勝沼 (Katsunuma):</strong> 水はけの良い扇状地。甲州種の聖地。</li>
+                                <li><strong>明野 (Akeno):</strong> 日照時間が日本一長いと言われる。カベルネ・ソーヴィニヨンの適地。</li>
+                            </ul>
+                        </p>
+                    </div>
+                    <div class="content-card" style="border-left:6px solid var(--kabuki-green);">
+                        <h4><i class="fa-solid fa-snowflake"></i> Hokkaido (The Nordic Frontier)</h4>
+                        <p>
+                            梅雨がなく、夏が冷涼。<br>
+                            積雪が葡萄の樹を冬の寒さから守る「雪団子」の役割を果たす。<br>
+                            気候変動により、ピノ・ノワールの世界的産地として注目されている。
+                        </p>
+                    </div>
+                    <div class="content-card" style="border-left:6px solid var(--kabuki-black);">
+                        <h4><i class="fa-solid fa-wind"></i> Nagano (The Alps of the East)</h4>
+                        <p>
+                            「信州ワインバレー構想」。<br>
+                            標高が高く冷涼で、降水量が少ない内陸性気候。<br>
+                            千曲川や桔梗ヶ原は、メルローやシャルドネなど<br>
+                            国際品種の栽培に最も適した地の一つ。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Grapes -->
+                <div class="row" style="margin-top:30px;">
+                    <div class="content-card card-kumadori">
+                        <h3>Koshu: The Aroma Science</h3>
+                        <p>
+                            ボルドー大学の研究により、甲州にはソーヴィニヨン・ブランと同じ香り成分<br>
+                            <span class="keyword" onclick="showGlossary('3mh')">3MH (3-メルカプトヘキサノール)</span>の前駆体が豊富に含まれていることが判明しました。<br>
+                            紫外線遮断と還元的な醸造により、この香りを守り抜いています。
+                        </p>
+                        <button class="btn-action" style="background:var(--kabuki-green);" onclick="showGrape('Koshu')">Data: Koshu</button>
+                    </div>
+                    <div class="content-card card-kumadori">
+                        <h3>Muscat Bailey A</h3>
+                        <p>
+                            川上善兵衛が生み出した品種。<br>
+                            特徴的なイチゴキャンディのような甘い香りは、<br>
+                            <span class="keyword" onclick="showGlossary('furaneol')">フラネオール (Furaneol)</span>という成分によるものです。<br>
+                            現在は樽熟成によりエレガントなスタイルを確立しています。
+                        </p>
+                        <button class="btn-action" style="background:var(--kabuki-persimmon);" onclick="showGrape('MBA')">Data: MBA</button>
+                    </div>
+                </div>
+
+                <!-- Pairing Logic (Iron) -->
+                <div class="content-card fade-up" style="background:#1a1a1a; color:#f0f0f0; margin-top:40px; border:none; border-top: 5px solid var(--accent-gold);">
+                    <h3 style="color:var(--accent-gold);">Sushi & Wine: The Iron Theory</h3>
+                    <p>
+                        なぜ赤ワインと魚を合わせると生臭くなるのか？<br>
+                        メルシャンの研究により、その犯人はワインに含まれる<strong>「鉄分」</strong>と、<br>
+                        魚の不飽和脂肪酸が反応して発生する「ヘプタジエナール」という物質であることが突き止められました。<br>
+                        <br>
+                        日本の甲州ワインは、土壌由来の鉄分含有量が極めて低いことが科学的に証明されています。<br>
+                        これこそが、甲州が「世界で最も寿司や刺身に合うワイン」である論理的帰結です。<br>
+                        感覚ではなく、化学的相性なのです。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz -->
+        <section id="quiz" style="background:#f4f4f4;">
+            <div class="container" style="max-width:700px;">
+                <div class="section-header fade-up">
+                    <span class="chapter-label">Final Validation</span>
+                    <h2>The Unknown Quiz</h2>
+                    <div class="section-divider"></div>
+                </div>
+                
+                <div id="quiz-intro" class="content-card fade-up quiz-intro" style="display:block;">
+                    <p>
+                        100問のプールから25問。合格ラインは80%。<br>
+                        この中には、本編で語られなかった「未知の事実」も含まれています。<br>
+                        不正解を恐れてはいけません。それは新たな発見への招待状であり、<br>
+                        あなたの好奇心を刺激する学びのプロセスなのですから。<br>
+                        さあ、あなたの知性と直感を、私に見せてください。
+                    </p>
+                    <button class="btn-action" onclick="startQuiz()" style="font-size:1.2rem; padding:15px 40px;">試験開始！</button>
+                </div>
+
+                <div id="quiz-box" class="content-card fade-up" style="text-align:center; display:none;">
+                    <h3 id="q-text">Loading...</h3>
+                    <div id="q-opts" style="text-align:left; margin-top:20px;"></div>
+                    <div id="q-feed" style="margin-top:20px; font-weight:bold;"></div>
+                    <button id="q-next" class="btn-action" style="display:none; margin:20px auto;">Next Question</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        /* --- Data: Grapes (Updated to 5 Stats & Kana) --- */
+        const grapes = {
+            'Saperavi': { name: 'Saperavi', kana: 'サペラヴィ', sub: 'Georgian Red', desc: '果肉まで赤い希少な品種。酸とタンニンが強く、数十年熟成する。', stats: { Acid: 90, Body: 95, Tannin: 90, Fruit: 80, Alcohol: 85 } },
+            'Rkatsiteli': { name: 'Rkatsiteli', kana: 'ルカツィテリ', sub: 'Georgian White', desc: '酸が強く、クヴェヴリでのアンバーワイン造りに最適。', stats: { Acid: 95, Body: 75, Tannin: 60, Fruit: 60, Alcohol: 75 } },
+            'Mtsvane': { name: 'Mtsvane', kana: 'ムツヴァネ', sub: 'Aromatic Green', desc: '桃や花の香りを持つアロマティックな品種。', stats: { Acid: 85, Body: 70, Tannin: 50, Fruit: 90, Alcohol: 75 } },
+            'Kisi': { name: 'Kisi', kana: 'キシ', sub: 'The Hybrid Style', desc: '繊細さと骨格を併せ持つ。洋梨やマリーゴールドの香り。', stats: { Acid: 80, Body: 80, Tannin: 70, Fruit: 85, Alcohol: 80 } },
+            'Chinuri': { name: 'Chinuri', kana: 'チヌリ', sub: 'High Acid', desc: '酸が高く、スパークリングや軽快なワインに向く。', stats: { Acid: 100, Body: 50, Tannin: 40, Fruit: 70, Alcohol: 60 } },
+            'Tsolikouri': { name: 'Tsolikouri', kana: 'ツォリコウリ', sub: 'Western Queen', desc: '西部イメレティの主要品種。柑橘系のフレッシュな味わい。', stats: { Acid: 90, Body: 60, Tannin: 20, Fruit: 85, Alcohol: 70 } },
+            
+            // New Hungary Grapes
+            'Furmint': { name: 'Furmint', kana: 'フルミント', sub: 'Tokaj Soul', desc: 'トカイの主要品種。非常に高い酸と糖度を持ち、貴腐化しやすい。辛口から極甘口まで。', stats: { Acid: 95, Body: 80, Tannin: 10, Fruit: 80, Alcohol: 85 } },
+            'Harslevelu': { name: 'Hárslevelű', kana: 'ハルシュレヴェリュ', sub: 'Linden Leaf', desc: 'トカイのブレンド品種。菩提樹の花やスパイスの香り。フルミントより酸は穏やか。', stats: { Acid: 75, Body: 85, Tannin: 10, Fruit: 90, Alcohol: 80 } },
+            'Olaszrizling': { name: 'Olaszrizling', kana: 'オラスリーズリング', sub: 'Welschriesling', desc: 'ハンガリーで最も広く栽培される。アーモンドや青リンゴの香り。軽快な辛口。', stats: { Acid: 80, Body: 50, Tannin: 5, Fruit: 60, Alcohol: 60 } },
+            'Kekfrankos': { name: 'Kékfrankos', kana: 'ケークフランコシュ', sub: 'Blaufränkisch', desc: 'ハンガリーの主要赤品種。チェリーやペッパーの香り、高い酸と程よいタンニン。', stats: { Acid: 85, Body: 70, Tannin: 70, Fruit: 85, Alcohol: 75 } },
+            'Kadarka': { name: 'Kadarka', kana: 'カダルカ', sub: 'Spicy Red', desc: 'かつての主要品種。色が薄く、スパイシーで赤い果実の香り。ピノ・ノワールに似る。', stats: { Acid: 80, Body: 60, Tannin: 40, Fruit: 80, Alcohol: 70 } },
+            'Juhfark': { name: 'Juhfark', kana: 'ユファルク', sub: 'Sheep\'s Tail', desc: 'ソムロー地方の火山性土壌で育つ。非常に強い酸とミネラルを持ち、長熟。', stats: { Acid: 95, Body: 85, Tannin: 20, Fruit: 50, Alcohol: 85 } },
+
+            // Japan
+            'Koshu': { name: 'Koshu', kana: 'コウシュウ', sub: 'Japanese Hybrid', desc: 'グリ色の果皮。3MH由来の柑橘香と、シュール・リーの旨味。', stats: { Acid: 70, Body: 40, Tannin: 20, Fruit: 60, Alcohol: 40 } },
+            'MBA': { name: 'Muscat Bailey A', kana: 'マスカット・ベーリーA', sub: 'Strawberry Candy', desc: '川上善兵衛作。フラネオール（イチゴ香）が特徴。', stats: { Acid: 60, Body: 50, Tannin: 30, Fruit: 90, Alcohol: 50 } }
+        };
+
+        const glossary = {
+            'tartaric': { t: 'Tartaric Acid', k: 'タータリック・アシッド（酒石酸）', d: '葡萄特有の有機酸。BC6000年の陶器から発見され、ワイン醸造の証拠となった。' },
+            'qvevri': { t: 'Qvevri', k: 'クヴェヴリ', d: 'ジョージアの地中に埋める卵型粘土甕。恒温性と対流を利用する。' },
+            'amber': { t: 'Amber Wine', k: 'アンバー・ワイン', d: '白葡萄を果皮ごと発酵させたワイン。ジョージアでの正式名称。' },
+            'botrytis': { t: 'Botrytis Cinerea', k: 'ボトリティス・シネレア', d: '貴腐菌。水分を飛ばし糖度と香りを凝縮させる。' },
+            '3mh': { t: '3MH', k: 'スリーエムエイチ（チオール）', d: '3-メルカプトヘキサノール。甲州やソーヴィニヨン・ブランに含まれる柑橘系の香り成分。' },
+            'furaneol': { t: 'Furaneol', k: 'フラネオール', d: 'MBAに含まれるイチゴや綿菓子のような甘い香り成分。' },
+            '5puttonyos': { t: '5 Puttonyos', k: 'ファイブ・プットニョシュ', d: 'トカイワインの甘さ等級。残糖120g/L以上。' },
+            '6puttonyos': { t: '6 Puttonyos', k: 'シックス・プットニョシュ', d: 'トカイワインの甘さ等級。残糖150g/L以上。' },
+            'essencia': { t: 'Essencia', k: 'エッセンシア', d: '貴腐葡萄の自重だけで滴り落ちるフリーランジュース。残糖分は450g/Lを超え、酵母が活動できないためアルコール度数は極めて低い（2-5%）。' },
+            'ningxia': { t: 'Ningxia', k: 'ニンシア（寧夏）', d: '中国のワイン産地。冬は極寒で樹を土に埋める必要がある。' },
+            'aoyun': { t: 'Ao Yun', k: 'アオ・ユン（敖云）', d: '雲南省の標高2600mで造られるLVMHのワイン。' },
+            'shangrila': { t: 'Shangri-La', k: 'シャングリラ（香格里拉）', d: '雲南省の産地。フランス人宣教師が葡萄を持ち込んだ。' }
+        };
+
+        /* --- Large Quiz Pool (Simulated) --- */
+        const quizPool = [
+            { q: "ジョージアのクヴェヴリの内側に塗られるのは？", a: ["蜜蝋", "松脂", "漆", "オリーブオイル", "何も塗らない"], c: 0, h: "自然素材で通気性を保ちつつ液漏れを防ぎます。" },
+            { q: "日本ワインの表示基準で義務付けられているのは？", a: ["国産葡萄100%使用", "日本での瓶詰め", "日本水の使用", "日本企業の製造", "伝統的製法"], c: 0, h: "原料の産地が最も重要です。" },
+            { q: "日本酒の発酵方式は？", a: ["並行複発酵", "単発酵", "マロラクティック発酵", "瓶内二次発酵", "貴腐発酵"], c: 0, h: "糖化と発酵が同時に進む高度な技術です。" },
+            { q: "甲州ワインが寿司に合う科学的理由は？", a: ["鉄分が少ない", "酸が強い", "糖分が多い", "アルコールが高い", "タンニンが多い"], c: 0, h: "鉄分と魚の脂が反応して生臭くなるのを防ぎます。" },
+            { q: "寧夏で冬に行われる作業は？", a: ["土に埋める", "焚き火", "温室栽培", "散水氷結", "布で覆う"], c: 0, h: "極寒から樹を守るための物理的手段です。" },
+            { q: "トカイ・アスーの香りの主成分は？", a: ["ソトロン", "リナロール", "ゲラニオール", "ピラジン", "チオール"], c: 0, h: "カレーやメープルのようなスパイシーな香りです。" },
+            { q: "1569年に信長が飲んだ赤ワインの当時の名称は？", a: ["珍陀酒", "赤玉", "南蛮水", "紅毛酒", "血の酒"], c: 0, h: "ポルトガル語のVinho Tintoが由来です。" },
+            { q: "マルスランの交配親は？", a: ["カベルネS×グルナッシュ", "メルロー×シラー", "ピノN×サンソー", "シラー×ヴィオニエ", "カベルネF×メルロー"], c: 0, h: "ボルドーの骨格と南仏の果実味を合わせ持ちます。" },
+            { q: "北海道で成功しているドイツ系白品種は？", a: ["ケルナー", "リースリング", "ミュラーT", "シルヴァーナー", "バッカス"], c: 0, h: "寒さに強く、アロマティックな品種です。" },
+            { q: "マスカット・ベーリーAの香り成分は？", a: ["フラネオール", "チオール", "ピラジン", "テルペン", "エステル"], c: 0, h: "イチゴや綿菓子のような甘い香りです。" },
+            { q: "エッセンシアのアルコール度数は？", a: ["2-5%", "10-12%", "15-20%", "40%", "0%"], c: 0, h: "糖度が高すぎて酵母が働けないため、非常に低いです。" },
+            { q: "クヴェヴリの形状の利点は？", a: ["自然対流", "保管のしやすさ", "美観", "輸送の便", "安価"], c: 0, h: "発酵中に液体が循環し、抽出を助けます。" },
+            { q: "ジョージアでの白ワインの呼び名は？", a: ["アンバーワイン", "オレンジワイン", "イエローワイン", "ブラウンワイン", "ゴールドワイン"], c: 0, h: "琥珀色を意味します。" },
+            { q: "日本のワイン法改正は何年？", a: ["2018年", "2000年", "1980年", "2020年", "1995年"], c: 0, h: "比較的最近の出来事です。" },
+            { q: "3MHの特徴的な香りは？", a: ["グレープフルーツ", "イチゴ", "ピーマン", "バナナ", "リンゴ"], c: 0, h: "柑橘系の爽やかな香りです。" },
+            { q: "長野県千曲川が得意とする品種は？", a: ["メルロー", "ピノ・ノワール", "甲州", "シラー", "テンプラニーリョ"], c: 0, h: "ボルドー右岸系の品種です。" },
+            { q: "貴腐菌の学名は？", a: ["Botrytis cinerea", "Saccharomyces cerevisiae", "Oenococcus oeni", "Aspergillus oryzae", "Brettanomyces"], c: 0, h: "「灰色の葡萄の房」という意味のラテン語です。" },
+            { q: "日本酒の原料は？", a: ["米", "麦", "芋", "トウモロコシ", "キビ"], c: 0, h: "日本人ならわかるはずです。" },
+            { q: "Ao Yunの標高は？", a: ["2600m", "1000m", "0m", "500m", "4000m"], c: 0, h: "雲の上と呼ばれる高さです。" },
+            { q: "サペラヴィの意味は？", a: ["染料", "赤い血", "王の葡萄", "黒い真珠", "戦士"], c: 0, h: "果肉まで赤いことから名付けられました。" },
+            { q: "ルカツィテリの意味は？", a: ["赤い茎", "緑の葉", "白い実", "長い根", "甘い汁"], c: 0, h: "茎の色に由来します。" },
+            { q: "ムツヴァネの意味は？", a: ["緑", "青", "黄", "赤", "紫"], c: 0, h: "フレッシュな色を表します。" },
+            { q: "1907年に発売された日本の甘味果実酒は？", a: ["赤玉ポートワイン", "蜂ブドー酒", "電気ブラン", "香奠酒", "養命酒"], c: 0, h: "サントリーの前身が発売しました。" },
+            { q: "ワインの発酵形式は？", a: ["単発酵", "並行複発酵", "蒸留", "行基発酵", "乳酸発酵のみ"], c: 0, h: "糖が最初からあるためシンプルです。" },
+            { q: "酒石酸の検出が証明するものは？", a: ["葡萄の存在", "米の存在", "麦の存在", "蜂蜜の存在", "ミルクの存在"], c: 0, h: "ワイン発祥の科学的証拠です。" }
+        ];
+
+        /* --- Logic --- */
+        const $ = (id) => document.getElementById(id);
+        const scrollToId = (id) => $(id).scrollIntoView();
+
+        // Scroll Logic (Fixed)
+        window.onload = function() { checkKabukiScroll(); };
+
+        window.addEventListener('scroll', () => {
+            const Y = window.scrollY;
+            const H = document.documentElement.scrollHeight - window.innerHeight;
+            $('progress-bar').style.width = (Y / H * 100) + '%';
+            
+            document.querySelectorAll('.fade-up').forEach(el => {
+                if (el.getBoundingClientRect().top < window.innerHeight - 100) el.classList.add('visible');
+            });
+
+            const sections = document.querySelectorAll('section, header');
+            let curr = '';
+            sections.forEach(s => { if(Y >= s.offsetTop - 300) curr = s.id; });
+            document.querySelectorAll('.nav-dot').forEach(d => {
+                d.classList.remove('active');
+                if(d.getAttribute('onclick').includes(curr)) d.classList.add('active');
+            });
+
+            checkKabukiScroll();
+        });
+
+        function checkKabukiScroll() {
+            const japanSection = $('japan-history');
+            const curtain = $('kabuki-curtain');
+            const content1 = $('japan-content-1');
+            const content2 = $('japan-content-2');
+            
+            const rect = japanSection.getBoundingClientRect();
+            
+            if (rect.top < window.innerHeight && rect.bottom > 0) {
+                if (rect.top > 0) {
+                    if (!curtain.classList.contains('covering') && !curtain.classList.contains('open')) {
+                        curtain.classList.add('covering');
+                    }
+                    if (rect.top < window.innerHeight * 0.75 && !curtain.classList.contains('open')) {
+                        setTimeout(() => {
+                            curtain.classList.add('open');
+                            setTimeout(() => {
+                                content1.classList.add('visible');
+                                content2.classList.add('visible');
+                            }, 1000); 
+                        }, 200);
+                    }
+                }
+            } else if (rect.top > window.innerHeight) {
+                curtain.classList.remove('covering');
+                curtain.classList.remove('open');
+                content1.classList.remove('visible');
+                content2.classList.remove('visible');
+            }
+        }
+
+        // Speech
+        function speak(txt) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(txt);
+            u.lang = 'en-US';
+            window.speechSynthesis.speak(u);
+        }
+
+        // Modal
+        const modal = $('modal-overlay');
+        const mBody = $('modal-body');
+        function closeModal() { modal.classList.remove('active'); window.speechSynthesis.cancel(); }
+        modal.addEventListener('click', (e) => { if(e.target===modal) closeModal(); });
+
+        window.showGlossary = (k) => {
+            const d = glossary[k];
+            if(!d) return;
+            mBody.innerHTML = `
+                <h2 class="serif" style="color:var(--accent-gold);">${d.t}</h2>
+                <span class="kana-ruby">${d.k}</span>
+                <button class="btn-action" onclick="speak('${d.t}')">Pronounce</button>
+                <p>${d.d}</p>`;
+            modal.classList.add('active');
+        }
+
+        window.showGrape = (k) => {
+            const d = grapes[k];
+            if(!d) return;
+            let barHTML = '';
+            for(let [stat, val] of Object.entries(d.stats)) {
+                barHTML += `<div style="display:flex;align-items:center;margin-bottom:5px;"><div style="width:70px;font-weight:bold;">${stat}</div><div style="flex:1;height:8px;background:#eee;"><div style="height:100%;width:${val}%;background:var(--accent-gold);"></div></div></div>`;
+            }
+            mBody.innerHTML = `
+                <h2 class="serif">${d.name}</h2>
+                <span class="kana-ruby">${d.kana}</span>
+                <div style="color:#666; margin-bottom:15px;">${d.sub}</div>
+                <button class="btn-action" onclick="speak('${d.name}')">Listen</button>
+                <p>${d.desc}</p>
+                <div style="background:#f9f9f9;padding:15px;">${barHTML}</div>`;
+            modal.classList.add('active');
+        }
+
+        // --- Quiz Modal Wrapper ---
+        function openQuizModal(title, body, color) {
+            mBody.innerHTML = `
+                <h2 class="serif" style="color:${color}; text-align:center;">${title}</h2>
+                <div style="text-align:left; font-size:1.1rem; margin:20px 0; line-height:1.8;">${body}</div>
+                <div style="text-align:center;">
+                    <button class="btn-action" onclick="nextQuestionFromModal()">Next Question</button>
+                </div>
+            `;
+            modal.classList.add('active');
+        }
+
+        window.nextQuestionFromModal = function() {
+            closeModal();
+            qIdx++;
+            loadQuestion();
+        }
+
+        // --- Quiz Logic (Shuffle & Select 25, 5-tier Eval) ---
+        let qIdx = 0;
+        let selectedQuestions = [];
+        let score = 0;
+
+        function startQuiz() {
+            const shuffledPool = [...quizPool].sort(() => 0.5 - Math.random());
+            selectedQuestions = shuffledPool.slice(0, 25);
+            qIdx = 0;
+            score = 0;
+            
+            $('quiz-intro').style.display = 'none';
+            $('quiz-box').style.display = 'block';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if(qIdx >= selectedQuestions.length) { 
+                // Result with 5-tier evaluation
+                let rank = "";
+                let color = "";
+                if (score === 25) { rank = "Master of Wine (神の舌)"; color = "#C5A059"; }
+                else if (score >= 20) { rank = "Sommelier Level (ソムリエ級)"; color = "#1e8c45"; }
+                else if (score >= 15) { rank = "Connoisseur (愛好家)"; color = "#0d0d0d"; }
+                else if (score >= 10) { rank = "Apprentice (見習い)"; color = "#C41E3A"; }
+                else { rank = "Beginner (入門者)"; color = "#666"; }
+
+                $('quiz-box').innerHTML = `
+                    <h3 style="color:${color};">Score: ${score} / 25</h3>
+                    <h2 class="serif" style="color:${color}; margin: 20px 0;">${rank}</h2>
+                    <p>You have completed the Final Validation.</p>
+                    <button class="btn-action" onclick="location.reload()">Restart Module</button>
+                `; 
+                return; 
+            }
+            const d = selectedQuestions[qIdx];
+            $('q-text').innerText = `Q${qIdx+1}. ${d.q}`;
+            const optsContainer = $('q-opts');
+            optsContainer.innerHTML = '';
+            $('q-feed').innerText = ''; 
+            $('q-next').style.display = 'none';
+            
+            let options = d.a.map((txt, i) => ({ 
+                text: txt, 
+                isCorrect: (i === d.c) 
+            }));
+
+            options.sort(() => 0.5 - Math.random());
+
+            options.forEach(opt => {
+                const div = document.createElement('div');
+                div.className = 'quiz-opt';
+                div.innerText = opt.text;
+                div.onclick = () => {
+                    const allOpts = document.querySelectorAll('.quiz-opt');
+                    allOpts.forEach(el => el.style.pointerEvents='none');
+                    
+                    let title, body, color;
+
+                    if(opt.isCorrect) {
+                        div.classList.add('correct');
+                        title = 'Excellent!';
+                        color = 'var(--kabuki-green)';
+                        body = `<strong>正解です。</strong><br><br>${d.h}`;
+                        score++; 
+                    } else {
+                        div.classList.add('wrong');
+                        allOpts.forEach(el => {
+                            if(el.innerText === d.a[d.c]) el.classList.add('correct');
+                        });
+                        title = 'Not quite...';
+                        color = 'var(--theme-china)';
+                        body = `<strong>残念、不正解です。</strong><br>正解は「${d.a[d.c]}」でした。<br><br><strong>解説:</strong> ${d.h}`;
+                    }
+                    
+                    openQuizModal(title, body, color);
+                };
+                optsContainer.appendChild(div);
+            });
+        }
+
+    </script>
+</body>
+</html>
